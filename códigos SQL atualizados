@@ -1,4 +1,5 @@
-Criação do Banco de dados clinica 
+Criação do Banco de dados Clinica 
+
 CREATE TABLE usuarios (
   id int(11) AUTO_INCREMENT PRIMARY KEY,
   nome varchar(100) NOT NULL,
