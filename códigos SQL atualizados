@@ -1,0 +1,104 @@
+Criação do Banco de dados clinica 
+CREATE TABLE usuarios (
+  id int(11) AUTO_INCREMENT PRIMARY KEY,
+  nome varchar(100) NOT NULL,
+  usuario varchar(50) NOT NULL,
+  senha varchar(255) NOT NULL,
+  cpf varchar(14) NOT NULL,
+  tipo enum('admin','recepcionista','enfermeira','medico','enfermagem_medicacao','tec_laboratorial','tec_raiox') NOT NULL
+);
+
+CREATE TABLE medicamento (
+  id int(11) AUTO_INCREMENT PRIMARY KEY,
+  nome varchar(100) NOT NULL,
+  descricao text DEFAULT NULL,
+  fabricante varchar(100) DEFAULT NULL,
+  quantidade int(11) NOT NULL,
+  data_validade date NOT NULL,
+  created_at timestamp NOT NULL DEFAULT current_timestamp()
+);
+
+CREATE TABLE pacientes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    cpf VARCHAR(14) NOT NULL UNIQUE,
+    endereco VARCHAR(200) NOT NULL,
+    telefone VARCHAR(14) NOT NULL,
+    cep VARCHAR(8) NOT NULL,
+    cidade VARCHAR(50) NOT NULL,
+    estado VARCHAR(2) NOT NULL
+);
+
+-- Tabela triagens que estava faltando
+CREATE TABLE triagens (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    paciente_id INT NOT NULL,
+    pressao_arterial VARCHAR(10),
+    temperatura DECIMAL(3,1),
+    sintomas TEXT,
+    prioridade ENUM('alta', 'media', 'baixa') NOT NULL,
+    data_triagem TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (paciente_id) REFERENCES pacientes(id)
+);
+
+CREATE TABLE consultas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    paciente_id INT NOT NULL,
+    triagem_id INT NOT NULL,
+    usuario_id INT NOT NULL,  -- Médico/responsável
+    observacoes TEXT,
+    diagnostico TEXT,
+    prescricao TEXT,
+    exames TEXT,
+    data_consulta TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (paciente_id) REFERENCES pacientes(id),
+    FOREIGN KEY (triagem_id) REFERENCES triagens(id),
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+);
+
+CREATE TABLE pedidos_exames (
+    id INT(11) AUTO_INCREMENT PRIMARY KEY,
+    consulta_id INT(11) NOT NULL,
+    paciente_id INT(11) NOT NULL,
+    tipo_exame ENUM('raio_x', 'laboratorial', 'ultrassom') NOT NULL,
+    descricao TEXT,
+    data_pedido TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status ENUM('pendente', 'realizado', 'cancelado') DEFAULT 'pendente',
+    FOREIGN KEY (consulta_id) REFERENCES consultas(id),
+    FOREIGN KEY (paciente_id) REFERENCES pacientes(id)
+);
+
+CREATE TABLE raiox (
+    id INT(11) AUTO_INCREMENT PRIMARY KEY,
+    pedido_exame_id INT(11) NOT NULL,
+    paciente_id INT(11) NOT NULL,
+    caminho_arquivo VARCHAR(255) NOT NULL,  -- Ou dados BLOB se preferir
+    laudo TEXT,
+    data_realizacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    tecnico_id INT(11) NOT NULL,  -- Quem realizou o exame
+    FOREIGN KEY (pedido_exame_id) REFERENCES pedidos_exames(id),
+    FOREIGN KEY (paciente_id) REFERENCES pacientes(id),
+    FOREIGN KEY (tecnico_id) REFERENCES usuarios(id)
+);
+
+CREATE TABLE medicacao (
+    id INT(11) AUTO_INCREMENT PRIMARY KEY,
+    consulta_id INT(11) NOT NULL,
+    paciente_id INT(11) NOT NULL,
+    medicamento_id INT(11) NOT NULL,
+    dosagem VARCHAR(50) NOT NULL,
+    frequencia VARCHAR(100) NOT NULL,
+    periodo VARCHAR(50) NOT NULL,
+    observacoes TEXT,
+    data_prescricao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (consulta_id) REFERENCES consultas(id),
+    FOREIGN KEY (paciente_id) REFERENCES pacientes(id),
+    FOREIGN KEY (medicamento_id) REFERENCES medicamento(id)
+);
+CREATE TABLE senhas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    numero INT NOT NULL,
+    paciente_id INT,
+    data_hora TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    chamada BOOLEAN DEFAULT FALSE,
+    FOREIGN
